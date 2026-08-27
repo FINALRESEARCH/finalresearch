@@ -13,6 +13,7 @@ import {
   invoiceBankDetails,
   invoiceBillTo,
   invoiceCompany,
+  invoiceDiscount,
   invoiceLineItem,
   invoicePaymentNote,
   invoiceTax,
@@ -38,6 +39,7 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   linkItem,
   // Invoice blocks
   invoiceLineItem,
+  invoiceDiscount,
   invoiceTax,
   invoicePaymentNote,
   invoiceBankDetails,

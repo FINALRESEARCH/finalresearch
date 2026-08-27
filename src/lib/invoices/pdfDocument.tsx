@@ -31,6 +31,7 @@ const BG = '#000000'
 const RULE = '#464861'
 
 const COL_QTY_WIDTH = 58
+const COL_RATE_WIDTH = 58
 const COL_YEAR_WIDTH = 78
 const COL_COST_WIDTH = 76
 // Fixed (not flex) so the note rows below the box — which have a trailing
@@ -38,8 +39,9 @@ const COL_COST_WIDTH = 76
 // flex:1 item column would otherwise resize itself per-row based on what
 // its row's other siblings need, breaking column alignment across rows.
 // 540 (page content width) - 8 (row's own horizontal padding) - 2 (box
-// border) - the three fixed column widths above.
-const COL_ITEM_WIDTH = 540 - 8 - 2 - COL_QTY_WIDTH - COL_YEAR_WIDTH - COL_COST_WIDTH
+// border) - the four fixed column widths above.
+const COL_ITEM_WIDTH =
+  540 - 8 - 2 - COL_QTY_WIDTH - COL_RATE_WIDTH - COL_YEAR_WIDTH - COL_COST_WIDTH
 // Matches the source's fixed item-box height (item rows + blank filler),
 // measured from just under the header row to just above the totals rows.
 const ITEMS_BOX_MIN_HEIGHT = 195
@@ -93,8 +95,12 @@ const styles = StyleSheet.create({
   },
   colItem: { width: COL_ITEM_WIDTH, flexShrink: 0 },
   colQty: { width: COL_QTY_WIDTH },
+  colRate: { width: COL_RATE_WIDTH },
   colYear: { width: COL_YEAR_WIDTH },
   colCost: { width: COL_COST_WIDTH },
+  // Spans item+qty+rate+year, for a totals-row label too long to fit in
+  // colYear alone (e.g. a discount description) without word-wrapping.
+  colLabelWide: { width: COL_ITEM_WIDTH + COL_QTY_WIDTH + COL_RATE_WIDTH + COL_YEAR_WIDTH },
   totalsRow: {
     flexDirection: 'row',
     paddingVertical: 4,
@@ -119,6 +125,10 @@ function money(amount: number, symbol: string) {
   return `${symbol}${amount.toFixed(2)}`
 }
 
+function round2(n: number): number {
+  return Math.round(n * 100) / 100
+}
+
 /**
  * Renders each string as its own <Text> sibling — see file-level note #1.
  * A small marginBottom between lines (not after the last) is the "line
@@ -141,6 +151,13 @@ function Lines({ lines, style }: { lines: Array<string | undefined | null>; styl
 export function InvoicePdfDocument({ invoice }: { invoice: Invoice }) {
   const symbol = currencySymbol(invoice.currency)
   const taxEnabled = Boolean(invoice.tax?.enabled)
+  const taxLabel = invoice.tax?.label || 'VAT'
+  const taxRatePct = taxEnabled ? Math.round((invoice.tax?.rate || 0) * 100) : 0
+  const discountAmount = invoice.discount?.amount || 0
+  // Derived from total, not (rate * taxable), so it's exact under rounding
+  // and comes out to 0 whenever tax is disabled — total then equals the
+  // taxable amount, with nothing else to explain the difference.
+  const taxAmount = round2(invoice.total - (invoice.subtotal - discountAmount))
 
   return (
     <Document title={invoice.invoiceNumber}>
@@ -186,6 +203,7 @@ export function InvoicePdfDocument({ invoice }: { invoice: Invoice }) {
           <View style={styles.headerRowTable}>
             <Text style={styles.colItem}>ITEM</Text>
             <Text style={styles.colQty}>QUANTITY</Text>
+            <Text style={styles.colRate}>RATE</Text>
             <Text style={styles.colYear}>YEAR</Text>
             <Text style={styles.colCost}>COST</Text>
           </View>
@@ -194,32 +212,40 @@ export function InvoicePdfDocument({ invoice }: { invoice: Invoice }) {
               <View style={styles.itemRow} key={i}>
                 <Text style={styles.colItem}>{item.description.toUpperCase()}</Text>
                 <Text style={styles.colQty}>{item.quantity}</Text>
+                <Text style={styles.colRate}>
+                  {item.rate !== undefined ? money(item.rate, symbol) : ''}
+                </Text>
                 <Text style={styles.colYear}>{item.year}</Text>
                 <Text style={styles.colCost}>{money(item.cost, symbol)}</Text>
               </View>
             ))}
           </View>
-          {taxEnabled ? (
-            <>
-              <View style={styles.totalsRow}>
-                <Text style={styles.colItem} />
-                <Text style={styles.colQty} />
-                <Text style={styles.colYear}>SUBTOTAL</Text>
-                <Text style={styles.colCost}>{money(invoice.subtotal, symbol)}</Text>
-              </View>
-              <View style={styles.totalsRow}>
-                <Text style={styles.colItem} />
-                <Text style={styles.colQty} />
-                <Text style={styles.colYear}>
-                  TAX / {invoice.tax?.label} ({Math.round((invoice.tax?.rate || 0) * 100)}%)
-                </Text>
-                <Text style={styles.colCost}>{money(invoice.total - invoice.subtotal, symbol)}</Text>
-              </View>
-            </>
+          <View style={styles.totalsRow}>
+            <Text style={styles.colItem} />
+            <Text style={styles.colQty} />
+            <Text style={styles.colRate} />
+            <Text style={styles.colYear}>SUBTOTAL</Text>
+            <Text style={styles.colCost}>{money(invoice.subtotal, symbol)}</Text>
+          </View>
+          {invoice.discount ? (
+            <View style={styles.totalsRow}>
+              <Text style={styles.colLabelWide}>{invoice.discount.label.toUpperCase()}</Text>
+              <Text style={styles.colCost}>-{money(invoice.discount.amount, symbol)}</Text>
+            </View>
           ) : null}
           <View style={styles.totalsRow}>
             <Text style={styles.colItem} />
             <Text style={styles.colQty} />
+            <Text style={styles.colRate} />
+            <Text style={styles.colYear}>
+              {taxLabel.toUpperCase()} ({taxRatePct}%)
+            </Text>
+            <Text style={styles.colCost}>{money(taxAmount, symbol)}</Text>
+          </View>
+          <View style={styles.totalsRow}>
+            <Text style={styles.colItem} />
+            <Text style={styles.colQty} />
+            <Text style={styles.colRate} />
             <Text style={[styles.colYear, styles.bold]}>TOTAL</Text>
             <Text style={[styles.colCost, styles.bold]}>{money(invoice.total, symbol)}</Text>
           </View>
@@ -229,6 +255,7 @@ export function InvoicePdfDocument({ invoice }: { invoice: Invoice }) {
           <View style={styles.noteRow}>
             <Text style={styles.colItem} />
             <Text style={styles.colQty} />
+            <Text style={styles.colRate} />
             <Text style={styles.colYear} />
             <Text style={styles.taxNumberLine}>TAX # {invoice.tax.taxNumber}</Text>
           </View>
@@ -237,6 +264,7 @@ export function InvoicePdfDocument({ invoice }: { invoice: Invoice }) {
           <View style={styles.noteRow}>
             <Text style={styles.colItem} />
             <Text style={styles.colQty} />
+            <Text style={styles.colRate} />
             <Text style={styles.colYear} />
             <Text style={styles.currencyNote}>({invoice.currency})</Text>
           </View>

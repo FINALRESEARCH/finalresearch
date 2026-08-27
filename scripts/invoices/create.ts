@@ -12,9 +12,12 @@
  *     "region": "CA",
  *     "date": "2026-08-12",
  *     "billedTo": { "name": "...", "attn": "...", "addressLines": ["..."] },
- *     "lineItems": [{ "description": "...", "quantity": 1, "year": 2026, "cost": 1000 }],
+ *     "lineItems": [{ "description": "...", "quantity": 1, "year": 2026, "rate": 100, "cost": 1000 }],
+ *     "discount": { "label": "optional, e.g. Bundle discount", "amount": 100 },
  *     "notes": "optional"
  *   }
+ * A line item needs either "cost" or "rate" (cost defaults to rate * quantity).
+ * "discount" is a single flat amount subtracted from the subtotal before tax.
  */
 import { writeFile } from 'node:fs/promises'
 import { existsSync, readFileSync } from 'node:fs'
@@ -54,15 +57,25 @@ async function main() {
   const invoiceNumber = `FR_INVOICE_${number}_${String(year).padStart(2, '0')}`
 
   const dateYear = Number(input.date.slice(0, 4))
-  const lineItems = input.lineItems.map((item) => ({
-    description: item.description,
-    quantity: item.quantity ?? 1,
-    year: item.year ?? dateYear,
-    cost: item.cost,
-  }))
+  const lineItems = input.lineItems.map((item) => {
+    const quantity = item.quantity ?? 1
+    const cost = item.cost ?? (item.rate !== undefined ? round2(item.rate * quantity) : undefined)
+    if (cost === undefined) {
+      throw new Error(`Line item "${item.description}" needs either a "cost" or a "rate".`)
+    }
+    return {
+      description: item.description,
+      quantity,
+      year: item.year ?? dateYear,
+      rate: item.rate,
+      cost,
+    }
+  })
   const subtotal = round2(lineItems.reduce((sum, item) => sum + item.cost, 0))
-  const taxAmount = profile.tax?.enabled ? round2(subtotal * (profile.tax.rate ?? 0)) : 0
-  const total = round2(subtotal + taxAmount)
+  const discountAmount = input.discount ? round2(input.discount.amount) : 0
+  const taxableAmount = round2(subtotal - discountAmount)
+  const taxAmount = profile.tax?.enabled ? round2(taxableAmount * (profile.tax.rate ?? 0)) : 0
+  const total = round2(taxableAmount + taxAmount)
 
   const doc: Omit<Invoice, '_id'> & { _type: string } = {
     _type: 'invoice',
@@ -75,6 +88,7 @@ async function main() {
     billedTo: input.billedTo,
     lineItems,
     subtotal,
+    discount: input.discount,
     tax: profile.tax,
     total,
     payment: profile.payment,

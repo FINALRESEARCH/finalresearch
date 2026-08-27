@@ -17,7 +17,14 @@ export interface InvoiceLineItem {
   description: string
   quantity: number
   year: number
+  /** Per-unit/hourly rate, e.g. 100 for $100/hr. Shown in the RATE column when set. */
+  rate?: number
   cost: number
+}
+
+export interface InvoiceDiscount {
+  label: string
+  amount: number
 }
 
 export interface InvoiceTax {
@@ -75,6 +82,7 @@ export interface Invoice {
   billedTo: InvoiceBillTo
   lineItems: InvoiceLineItem[]
   subtotal: number
+  discount?: InvoiceDiscount
   tax?: InvoiceTax
   total: number
   payment: InvoicePaymentNote
@@ -89,6 +97,14 @@ export interface CreateInvoiceInput {
   region: InvoiceRegionCode
   date: string
   billedTo: InvoiceBillTo
-  lineItems: Array<{ description: string; quantity?: number; year?: number; cost: number }>
+  lineItems: Array<{
+    description: string
+    quantity?: number
+    year?: number
+    rate?: number
+    /** Optional if `rate` is set — derived as rate * quantity when omitted. */
+    cost?: number
+  }>
+  discount?: InvoiceDiscount
   notes?: string
 }

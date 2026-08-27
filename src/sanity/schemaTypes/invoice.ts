@@ -71,14 +71,15 @@ export const invoice = defineType({
     defineField({
       name: 'subtotal',
       type: 'number',
-      description: 'Sum of line item costs',
+      description: 'Sum of line item costs, before discount',
       validation: (rule) => rule.required(),
     }),
+    defineField({ name: 'discount', type: 'invoiceDiscount' }),
     defineField({ name: 'tax', type: 'invoiceTax' }),
     defineField({
       name: 'total',
       type: 'number',
-      description: 'Subtotal + tax',
+      description: 'Subtotal - discount + tax',
       validation: (rule) => rule.required(),
     }),
     defineField({

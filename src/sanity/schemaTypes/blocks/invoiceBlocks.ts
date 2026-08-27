@@ -31,6 +31,12 @@ export const invoiceLineItem = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'rate',
+      title: 'Rate',
+      type: 'number',
+      description: 'Optional per-unit/hourly rate, e.g. 100 for $100/hr. Shown in the RATE column.',
+    }),
+    defineField({
       name: 'cost',
       title: 'Cost',
       type: 'number',
@@ -44,6 +50,27 @@ export const invoiceLineItem = defineType({
       return { title, subtitle: typeof cost === 'number' ? `$${cost.toFixed(2)}` : undefined }
     },
   },
+})
+
+export const invoiceDiscount = defineType({
+  name: 'invoiceDiscount',
+  title: 'Discount',
+  type: 'object',
+  description: 'A single flat discount, subtracted from the subtotal before tax.',
+  fields: [
+    defineField({
+      name: 'label',
+      type: 'string',
+      description: 'e.g. "Devious Complete Bundle (100% off)"',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'amount',
+      type: 'number',
+      description: 'Positive amount to subtract from the subtotal',
+      validation: (rule) => rule.required().positive(),
+    }),
+  ],
 })
 
 export const invoiceTax = defineType({
