@@ -239,7 +239,13 @@
   margin-bottom: auto;
 }
 
+/* Auto cross-axis margins opt this flex item out of stretching, so its width
+   was fit-content — which happened to land on the full available width only
+   because a slideshow's <img> contributed its 2400px max-content. The image
+   is positioned now and contributes nothing, so state the width outright.
+   Paragraphs still centre themselves off their own max-width. */
 .fr-richtext {
+  width: 100%;
   margin: 0 auto;
 }
 
@@ -330,30 +336,36 @@
   height: auto;
 }
 
+/* The blurred stand-in is the stage's own background rather than an element
+   stacked on top: a background is painted into the stage's own box, so it
+   can't spill past the edges the way the old absolutely-positioned, blurred,
+   scaled-up <img> did in Safari. The stage sizes itself from the slide's
+   stored aspect ratio (set inline), so it holds its height while a slide
+   decodes. */
 .fr-slideshow__stage {
   position: relative;
   overflow: hidden;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
   touch-action: pan-y;
 }
 
-/* Sits over the real image (which stays in normal flow and sets the stage's
-   height) so nav feels instant — the blurred stand-in is already decoded,
-   then fades out once the full image's onLoad fires. Scaled up so the
-   blurred edges (an artifact of the source thumbnail) sit outside the crop. */
-.fr-slideshow__placeholder {
+/* Stretched to the stage rather than sized from its own intrinsic height:
+   two boxes derived separately land on different subpixels, and the row
+   between them is where every version of this bug has lived. Needs
+   `.fr-figure img`'s specificity to beat that rule's `height: auto`. */
+.fr-figure img.fr-slideshow__image {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: blur(20px);
-  transform: scale(1.1);
   transition: opacity 0.3s ease;
 }
 
-.fr-slideshow__placeholder--hidden {
+.fr-slideshow__image--loading {
   opacity: 0;
-  pointer-events: none;
 }
 
 /* The broken <img> collapses to nothing, so the stage needs its own box to

@@ -1,6 +1,6 @@
 import { PortableText, type PortableTextComponents } from '@portabletext/react'
 
-import { ImageSlideshow } from './ImageSlideshow'
+import { ImageSlideshow, type SlideshowImage } from './ImageSlideshow'
 
 export type RichTextBlock = {
   _key: string
@@ -41,25 +41,25 @@ function components(portalCode: string): PortableTextComponents {
         type Slide = {
           _key: string
           // Dereferenced in the portal page query (queries.ts) specifically to
-          // pull the lqip blur placeholder — not the raw {_ref} shape.
-          asset?: { ref?: string; lqip?: string }
+          // pull the lqip blur placeholder and dimensions — not the raw
+          // {_ref} shape.
+          asset?: { ref?: string; lqip?: string; width?: number; height?: number }
           alt?: string
         }
         const slides: Slide[] = Array.isArray(value?.slides) ? value.slides : []
         const images = slides
-          .map((slide) => {
+          .map((slide): SlideshowImage | null => {
             const ref = slide.asset?.ref
             if (!ref) return null
             return {
               src: `/api/portal/${portalCode}/asset/${ref}?w=2400&auto=format`,
               alt: slide.alt || '',
               lqip: slide.asset?.lqip,
+              width: slide.asset?.width,
+              height: slide.asset?.height,
             }
           })
-          .filter(
-            (slide): slide is { src: string; alt: string; lqip: string | undefined } =>
-              slide !== null,
-          )
+          .filter((slide): slide is SlideshowImage => slide !== null)
         if (images.length === 0) return null
         const widthPercent: number =
           typeof value?.widthPercent === 'number' ? value.widthPercent : 100

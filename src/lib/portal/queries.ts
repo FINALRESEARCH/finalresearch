@@ -75,7 +75,9 @@ const portalPageQuery = defineQuery(`
               ...,
               asset->{
                 "ref": _id,
-                "lqip": metadata.lqip
+                "lqip": metadata.lqip,
+                "width": metadata.dimensions.width,
+                "height": metadata.dimensions.height
               }
             }
           }
