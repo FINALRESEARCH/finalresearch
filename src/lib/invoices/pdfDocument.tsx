@@ -1,13 +1,15 @@
 import { Document, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
 import type { Style } from '@react-pdf/types'
-import type { Invoice } from './types'
+import type { Invoice, InvoiceTheme } from './types'
 
 /**
  * Recreates FR_INVOICE_000_YY.numbers 1:1 (structure, spacing, alignment),
  * measured directly off a real exported invoice (FR_INVOICE_116_26.pdf) via
  * its PDF text/vector layer — every position below is a real coordinate,
  * not eyeballed off a raster. Only the color was changed on request (this
- * invoice's own #2D303E swapped for #464861, still on black).
+ * invoice's own #2D303E swapped for #464861, still on black). Some clients
+ * get the `light` theme instead (black on white) — colors are applied per
+ * render from THEMES, so the static stylesheet below carries no color.
  *
  * Two things worth knowing before touching this file:
  *
@@ -26,11 +28,13 @@ import type { Invoice } from './types'
  *    pixel-identical to the item columns above them.
  */
 
-const INK = '#464861'
-const BG = '#000000'
-const RULE = '#464861'
+const THEMES: Record<InvoiceTheme, { ink: string; bg: string; rule: string }> = {
+  dark: { ink: '#464861', bg: '#000000', rule: '#464861' },
+  light: { ink: '#000000', bg: '#FFFFFF', rule: '#000000' },
+}
 
-const COL_QTY_WIDTH = 58
+// Widened from the source's 58 so "18 HRS x $300"-style quantities clear YEAR.
+const COL_QTY_WIDTH = 70
 const COL_YEAR_WIDTH = 78
 const COL_COST_WIDTH = 76
 // Fixed (not flex) so the note rows below the box — which have a trailing
@@ -49,8 +53,6 @@ const styles = StyleSheet.create({
     padding: 36,
     fontSize: 8,
     fontFamily: 'Helvetica',
-    color: INK,
-    backgroundColor: BG,
   },
   headerRow: {
     flexDirection: 'row',
@@ -74,12 +76,10 @@ const styles = StyleSheet.create({
   rightLine: { fontSize: 7.2, textAlign: 'right' },
   box: {
     borderWidth: 1,
-    borderColor: RULE,
   },
   headerRowTable: {
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderColor: RULE,
     paddingVertical: 4,
     paddingHorizontal: 4,
   },
@@ -100,7 +100,6 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 4,
     borderTopWidth: 1,
-    borderColor: RULE,
   },
   bold: { fontFamily: 'Helvetica-Bold' },
   noteRow: { flexDirection: 'row', marginTop: 2, paddingHorizontal: 4 },
@@ -141,10 +140,13 @@ function Lines({ lines, style }: { lines: Array<string | undefined | null>; styl
 export function InvoicePdfDocument({ invoice }: { invoice: Invoice }) {
   const symbol = currencySymbol(invoice.currency)
   const taxEnabled = Boolean(invoice.tax?.enabled)
+  const colors = THEMES[invoice.theme ?? 'dark']
+  const rule = { borderColor: colors.rule }
+  const totalsRow = [styles.totalsRow, rule]
 
   return (
     <Document title={invoice.invoiceNumber}>
-      <Page size="LETTER" style={styles.page}>
+      <Page size="LETTER" style={[styles.page, { color: colors.ink, backgroundColor: colors.bg }]}>
         <View style={styles.headerRow}>
           <View style={styles.headerLeft}>
             <Text style={styles.title}>
@@ -182,8 +184,8 @@ export function InvoicePdfDocument({ invoice }: { invoice: Invoice }) {
           </View>
         </View>
 
-        <View style={styles.box}>
-          <View style={styles.headerRowTable}>
+        <View style={[styles.box, rule]}>
+          <View style={[styles.headerRowTable, rule]}>
             <Text style={styles.colItem}>ITEM</Text>
             <Text style={styles.colQty}>QUANTITY</Text>
             <Text style={styles.colYear}>YEAR</Text>
@@ -201,13 +203,13 @@ export function InvoicePdfDocument({ invoice }: { invoice: Invoice }) {
           </View>
           {taxEnabled ? (
             <>
-              <View style={styles.totalsRow}>
+              <View style={totalsRow}>
                 <Text style={styles.colItem} />
                 <Text style={styles.colQty} />
                 <Text style={styles.colYear}>SUBTOTAL</Text>
                 <Text style={styles.colCost}>{money(invoice.subtotal, symbol)}</Text>
               </View>
-              <View style={styles.totalsRow}>
+              <View style={totalsRow}>
                 <Text style={styles.colItem} />
                 <Text style={styles.colQty} />
                 <Text style={styles.colYear}>
@@ -217,7 +219,7 @@ export function InvoicePdfDocument({ invoice }: { invoice: Invoice }) {
               </View>
             </>
           ) : null}
-          <View style={styles.totalsRow}>
+          <View style={totalsRow}>
             <Text style={styles.colItem} />
             <Text style={styles.colQty} />
             <Text style={[styles.colYear, styles.bold]}>TOTAL</Text>

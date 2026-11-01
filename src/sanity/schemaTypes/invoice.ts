@@ -99,6 +99,20 @@ export const invoice = defineType({
       rows: 2,
     }),
     defineField({
+      name: 'theme',
+      type: 'string',
+      description: 'PDF colors. New invoices inherit the theme of the client\'s previous invoice.',
+      initialValue: 'dark',
+      options: {
+        list: [
+          { title: 'Dark (default)', value: 'dark' },
+          { title: 'Light (black on white)', value: 'light' },
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+    }),
+    defineField({
       name: 'status',
       type: 'string',
       initialValue: 'draft',

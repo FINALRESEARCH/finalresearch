@@ -13,7 +13,8 @@
  *     "date": "2026-08-12",
  *     "billedTo": { "name": "...", "attn": "...", "addressLines": ["..."] },
  *     "lineItems": [{ "description": "...", "quantity": 1, "year": 2026, "cost": 1000 }],
- *     "notes": "optional"
+ *     "notes": "optional",
+ *     "theme": "light"   // optional; defaults to the client's previous invoice's theme, else dark
  *   }
  */
 import { writeFile } from 'node:fs/promises'
@@ -64,6 +65,16 @@ async function main() {
   const taxAmount = profile.tax?.enabled ? round2(subtotal * (profile.tax.rate ?? 0)) : 0
   const total = round2(subtotal + taxAmount)
 
+  // Theme is sticky per client: unless given, reuse whatever the last invoice
+  // billed to the same name used, so a client switched to light stays light.
+  const theme =
+    input.theme ??
+    (await sanityClient.fetch<Invoice['theme'] | null>(
+      `*[_type == "invoice" && billedTo.name == $name] | order(number desc)[0].theme`,
+      { name: input.billedTo.name },
+    )) ??
+    'dark'
+
   const doc: Omit<Invoice, '_id'> & { _type: string } = {
     _type: 'invoice',
     invoiceNumber,
@@ -81,6 +92,7 @@ async function main() {
     bank: profile.bank,
     wireTransfer: settings.wireTransfer,
     notes: input.notes,
+    theme,
     status: 'draft',
   }
 
