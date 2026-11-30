@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     formats: ['image/webp', 'image/avif'],
+    // Next 16 only serves the qualities listed here. 90 is the floor for flyers.
+    qualities: [75, 90],
   },
 };
 

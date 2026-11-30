@@ -1,0 +1,175 @@
+/*
+ * RSVP pages. Same system as the landing page and portals: black, one
+ * foreground colour, Arial at one size and weight. Hierarchy is position and
+ * opacity only.
+ */
+
+.fr-rsvp {
+  --margin: 16px;
+  min-height: 100vh;
+  color: var(--foreground);
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  line-height: 1.25;
+  /* The landing page blocks selection; guests copy the address and time. */
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+@media (min-width: 640px) {
+  .fr-rsvp {
+    font-size: 12px;
+  }
+}
+
+.fr-rsvp h1,
+.fr-rsvp p {
+  font-size: inherit;
+  font-weight: normal;
+  margin: 0;
+}
+
+.fr-rsvp a {
+  color: inherit;
+}
+
+.fr-rsvp__dim {
+  opacity: 0.5;
+}
+
+/* --- event --- */
+
+/* The phone layout at every size: one column, capped at 480px on wider
+   screens so the flyer and copy keep the proportions they have on a phone. */
+.fr-rsvp__event {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--margin) * 1.5);
+  max-width: calc(480px + var(--margin) * 2);
+  padding: var(--margin);
+  padding-bottom: calc(var(--margin) * 4);
+}
+
+.fr-rsvp__details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--margin) * 1.5);
+}
+
+.fr-rsvp__details h1 {
+  text-wrap: balance;
+}
+
+.fr-rsvp__about {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25em;
+  opacity: 0.5;
+}
+
+.fr-rsvp__about p {
+  text-wrap: pretty;
+}
+
+.fr-rsvp__link {
+  transition: opacity 150ms linear;
+}
+
+@media (hover: hover) {
+  .fr-rsvp__link:hover {
+    opacity: 0.6;
+  }
+}
+
+/* The one filled thing on the page: hairline box at rest, full inversion on
+   hover and while Luma's overlay is opening. Wide enough to hit easily. */
+.fr-rsvp__button {
+  display: inline-block;
+  min-width: 12em;
+  padding: 0.75em 1em;
+  border: 1px solid var(--foreground);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 150ms linear,
+    color 150ms linear;
+}
+
+@media (hover: hover) {
+  .fr-rsvp__button:hover {
+    background-color: var(--foreground);
+    color: var(--background);
+  }
+}
+
+.fr-rsvp__button:active,
+.fr-rsvp__button:focus-visible {
+  background-color: var(--foreground);
+  color: var(--background);
+  outline: none;
+}
+
+/* Full column width, never cropped. */
+.fr-rsvp__flyer {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fr-rsvp * {
+    transition: none !important;
+  }
+}
+
+/* --- Luma checkout overlay ---
+ * Luma's script adds the overlay to our page around its iframe, so the frame
+ * around the form is ours to restyle; the form inside the iframe isn't.
+ * !important because Luma's own stylesheet loads after this one. Class names
+ * are Luma's (luma-checkout--*); if they rename them this falls back to their
+ * default look, nothing breaks.
+ */
+
+/* Black dim instead of Luma's blue-grey tint. Luma's 5px blur stays. */
+.luma-checkout--overlay {
+  background-color: rgba(0, 0, 0, 0.85) !important;
+}
+
+/* "Processed securely by Luma". */
+.luma-checkout--by {
+  display: none !important;
+}
+
+/* A text control, like the rest of the studio's chrome, instead of a white
+   circle with an x. */
+.luma-checkout--close-btn {
+  width: auto !important;
+  height: auto !important;
+  padding: 4px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--foreground) !important;
+  font-family: Arial, sans-serif !important;
+  font-size: 12px !important;
+  line-height: 1.25 !important;
+  opacity: 1;
+  transition: opacity 150ms linear;
+}
+
+.luma-checkout--close-btn img {
+  display: none !important;
+}
+
+.luma-checkout--close-btn::before {
+  content: '(close)';
+}
+
+@media (hover: hover) {
+  .luma-checkout--close-btn:hover {
+    opacity: 0.6;
+  }
+}
