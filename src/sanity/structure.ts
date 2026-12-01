@@ -24,6 +24,32 @@ export const structure: StructureResolver = (S) =>
         ),
       S.divider(),
       S.listItem()
+        .title('Q&A')
+        .child(
+          S.documentTypeList('qaSession')
+            .title('Q&A sessions')
+            .defaultOrdering([{ field: 'date', direction: 'desc' }])
+            .child((sessionId) =>
+              S.list()
+                .title('Session')
+                .items([
+                  S.listItem()
+                    .title('Settings')
+                    .child(S.document().schemaType('qaSession').documentId(sessionId)),
+                  S.listItem()
+                    .title('Questions')
+                    .child(
+                      S.documentTypeList('qaQuestion')
+                        .title('Questions')
+                        .filter('_type == "qaQuestion" && session._ref == $sessionId')
+                        .params({ sessionId })
+                        .defaultOrdering([{ field: 'askedAt', direction: 'desc' }]),
+                    ),
+                ]),
+            ),
+        ),
+      S.divider(),
+      S.listItem()
         .title('Invoices')
         .child(
           S.documentTypeList('invoice')

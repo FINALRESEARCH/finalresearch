@@ -20,13 +20,23 @@ function isPrivatePath(pathname: string): boolean {
   return (
     pathname.startsWith('/fr-') ||
     pathname.startsWith('/studio') ||
-    pathname.startsWith('/api/portal/')
+    pathname.startsWith('/api/portal/') ||
+    pathname.startsWith('/qa/admin') ||
+    pathname.startsWith('/api/qa/')
   )
 }
 
 export default function proxy(request: NextRequest) {
-  const response = NextResponse.next()
   const { pathname } = request.nextUrl
+
+  // Routes are case-sensitive; the QR code and posters say /QA.
+  if (/^\/qa(\/|$)/i.test(pathname) && !pathname.startsWith('/qa')) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/qa' + pathname.slice(3)
+    return NextResponse.redirect(url, 308)
+  }
+
+  const response = NextResponse.next()
 
   if (!isPrivatePath(pathname)) return response
 
@@ -34,7 +44,7 @@ export default function proxy(request: NextRequest) {
   // Portal URLs must never leak to third-party links via the Referer header.
   response.headers.set('Referrer-Policy', 'no-referrer')
 
-  if (pathname.startsWith('/api/portal/')) {
+  if (pathname.startsWith('/api/portal/') || pathname.startsWith('/api/qa/')) {
     response.headers.set('Cache-Control', 'private, no-store')
   }
 
