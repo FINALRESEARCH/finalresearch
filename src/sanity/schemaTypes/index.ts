@@ -5,6 +5,8 @@ import { portalPage } from './portalPage'
 import { portalEvent } from './portalEvent'
 import { invoice } from './invoice'
 import { invoiceSettings } from './invoiceSettings'
+import { qaSession } from './qaSession'
+import { qaQuestion } from './qaQuestion'
 import { richText } from './blocks/richText'
 import { scopeBullet, scopeRow, scopeTable } from './blocks/scopeTable'
 import { videoChapter, videoWalkthrough } from './blocks/videoWalkthrough'
@@ -25,6 +27,8 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   portalEvent,
   invoice,
   invoiceSettings,
+  qaSession,
+  qaQuestion,
   // Blocks
   richText,
   scopeTable,

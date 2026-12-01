@@ -1,0 +1,339 @@
+/*
+ * Q&A: /qa (attendees, on phones, from a QR code) and /qa/admin (speaker).
+ * Same system as /rsvp and the portals: black, one foreground colour, Arial
+ * at one size and weight. Hierarchy is position and opacity only.
+ */
+
+.fr-qa {
+  --margin: 16px;
+  min-height: 100vh;
+  color: var(--foreground);
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+/* globals.css sets user-select: none on every element, not just body, so it
+   has to be undone per element. On iOS it also stops fields taking input. */
+.fr-qa,
+.fr-qa * {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
+
+@media (min-width: 640px) {
+  .fr-qa {
+    font-size: 12px;
+  }
+}
+
+.fr-qa h1,
+.fr-qa p {
+  font-size: inherit;
+  font-weight: normal;
+  margin: 0;
+}
+
+.fr-qa h1 {
+  text-wrap: balance;
+}
+
+.fr-qa p {
+  text-wrap: pretty;
+}
+
+.fr-qa a {
+  color: inherit;
+}
+
+.fr-qa__dim {
+  opacity: 0.5;
+}
+
+/* --- attendee page: one narrow column, like /rsvp --- */
+
+.fr-qa__page {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--margin) * 2);
+  max-width: calc(480px + var(--margin) * 2);
+  padding: var(--margin);
+  padding-bottom: calc(var(--margin) * 4);
+}
+
+.fr-qa__form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--margin) * 1.5);
+}
+
+.fr-qa__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+
+.fr-qa__label {
+  display: flex;
+  justify-content: space-between;
+}
+
+.fr-qa__count {
+  opacity: 0.5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hairline boxes, no radius. Inputs are 16px on touch screens: anything
+   smaller makes iOS Safari zoom the page in when the field is focused. */
+.fr-qa input,
+.fr-qa textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0.75em;
+  border: 1px solid var(--foreground);
+  border-radius: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  line-height: 1.25;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 150ms linear;
+}
+
+@media (pointer: coarse) {
+  .fr-qa input,
+  .fr-qa textarea {
+    font-size: 16px;
+    padding: 10px 12px;
+  }
+}
+
+.fr-qa textarea {
+  resize: vertical;
+  min-height: 8em;
+}
+
+.fr-qa input:focus,
+.fr-qa textarea:focus {
+  border-color: #8a8ca8;
+}
+
+/* Kept out of view and out of the tab order; still in the form for bots. */
+.fr-qa__trap {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+}
+
+.fr-qa__submit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75em;
+}
+
+/* Reserves its line so an error never pushes the page around. */
+.fr-qa__status {
+  min-height: 1.25em;
+}
+
+/* Same as the RSVP button: hairline box at rest, full inversion when pressed. */
+.fr-qa__button {
+  display: inline-block;
+  min-width: 12em;
+  padding: 0.75em 1em;
+  border: 1px solid var(--foreground);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 150ms linear,
+    color 150ms linear;
+}
+
+@media (hover: hover) {
+  .fr-qa__button:hover:not(:disabled) {
+    background-color: var(--foreground);
+    color: var(--background);
+  }
+}
+
+.fr-qa__button:active,
+.fr-qa__button:focus-visible,
+.fr-qa__button:disabled {
+  background-color: var(--foreground);
+  color: var(--background);
+  outline: none;
+}
+
+.fr-qa__button:disabled {
+  cursor: default;
+}
+
+.fr-qa__sent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--margin) * 1.5);
+  animation: fr-qa-in 300ms ease both;
+}
+
+/* Text controls: (reply by email), (hide), … Full at rest, dim on hover. */
+.fr-qa__control {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: opacity 150ms linear;
+}
+
+@media (hover: hover) {
+  .fr-qa__control:hover {
+    opacity: 0.6;
+  }
+}
+
+.fr-qa__control:focus-visible,
+.fr-qa__tab:focus-visible {
+  outline: 1px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+/* --- admin dashboard --- */
+
+.fr-qa__admin {
+  box-sizing: border-box;
+  max-width: 960px;
+  padding: var(--margin);
+  padding-bottom: calc(var(--margin) * 6);
+}
+
+/* Pinned, so the tabs and log out stay reachable in a long list. */
+.fr-qa__bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--margin);
+  margin: calc(var(--margin) * -1) calc(var(--margin) * -1) 0;
+  padding: var(--margin);
+  background: var(--background);
+}
+
+.fr-qa__bar-end {
+  display: flex;
+  gap: var(--margin);
+  flex-shrink: 0;
+}
+
+.fr-qa__tabs {
+  display: flex;
+  gap: calc(var(--margin) * 1.5);
+  padding-bottom: var(--margin);
+}
+
+.fr-qa__tab {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0.3;
+  transition: opacity 150ms linear;
+}
+
+.fr-qa__tab[aria-pressed='true'] {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .fr-qa__tab[aria-pressed='false']:hover {
+    opacity: 0.6;
+  }
+}
+
+.fr-qa__num {
+  font-variant-numeric: tabular-nums;
+}
+
+.fr-qa__empty {
+  padding-top: var(--margin);
+  border-top: 1px solid var(--foreground);
+}
+
+.fr-qa__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fr-qa__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  padding: var(--margin) 0 calc(var(--margin) * 1.25);
+  border-top: 1px solid var(--foreground);
+}
+
+.fr-qa__item[data-fresh] {
+  animation: fr-qa-in 300ms ease both;
+}
+
+/* People write paragraphs; keep their line breaks. Capped measure. */
+.fr-qa__question {
+  max-width: 70ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fr-qa__meta {
+  overflow-wrap: anywhere;
+}
+
+.fr-qa__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em calc(var(--margin) * 1.5);
+}
+
+/* Bigger tap targets on phones without changing how the text sits. */
+@media (pointer: coarse) {
+  .fr-qa__control,
+  .fr-qa__tab {
+    padding: 8px 0;
+    margin: -8px 0;
+  }
+}
+
+/* Fade and un-blur in place; no movement. */
+@keyframes fr-qa-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fr-qa * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
