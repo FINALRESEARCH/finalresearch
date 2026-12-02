@@ -33,10 +33,12 @@ export type RsvpEvent = {
   lumaEventId: string
   // Opens checkout on this ticket ("ttype-…") instead of the first one.
   lumaTicketTypeId?: string
-  // The flyer, in public/. Width and height are its pixel size, so the page
-  // reserves the space before it loads. Alt describes the flyer; the details
-  // are already text.
-  flyer?: { src: string; width: number; height: number; alt: string }
+  // The flyer, in public/. src is a WebP pre-sized for the page (1200px wide,
+  // shown unoptimized so it skips Vercel Image Optimization); share is the
+  // full JPG for link previews. Width and height are src's pixel size, so the
+  // page reserves the space before it loads. Alt describes the flyer; the
+  // details are already text.
+  flyer?: { src: string; share: string; width: number; height: number; alt: string }
   // Closes RSVPs on our page right away. Close it in Luma too, or the event's
   // Luma page still takes registrations.
   closed?: boolean
@@ -57,9 +59,10 @@ export const EVENTS: RsvpEvent[] = [
     ],
     lumaEventId: 'evt-wVnJdblrhvc62mf',
     flyer: {
-      src: '/events/rominamalta.jpg',
-      width: 1875,
-      height: 1275,
+      src: '/events/rominamalta.webp',
+      share: '/events/rominamalta.jpg',
+      width: 1200,
+      height: 816,
       alt: 'Flyer: a hand-drawn outline of a hand reaching across the title, set in condensed caps on grainy photocopied paper.',
     },
   },

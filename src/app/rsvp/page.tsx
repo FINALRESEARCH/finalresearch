@@ -17,7 +17,7 @@ export function generateMetadata(): Metadata {
     openGraph: {
       title: event.name,
       description,
-      ...(event.flyer && { images: [{ url: event.flyer.src, width: event.flyer.width, height: event.flyer.height, alt: event.flyer.alt }] }),
+      ...(event.flyer && { images: [{ url: event.flyer.share, alt: event.flyer.alt }] }),
     },
   }
 }
@@ -47,9 +47,8 @@ export default function RsvpPage() {
           width={event.flyer.width}
           height={event.flyer.height}
           alt={event.flyer.alt}
-          quality={90}
-          // The column is full width on phones and capped at 480px above.
-          sizes="(max-width: 512px) 100vw, 480px"
+          // Already a sized WebP in public/; skip Vercel Image Optimization.
+          unoptimized
           priority
         />
       )}
