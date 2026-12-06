@@ -1,5 +1,8 @@
 export type InvoiceRegionCode = 'CA' | 'US' | 'UK' | 'EU'
 
+/** dark = studio default (#464861 on black); light = black on white. */
+export type InvoiceTheme = 'dark' | 'light'
+
 export interface InvoiceCompany {
   legalName?: string
   entityName?: string
@@ -81,6 +84,7 @@ export interface Invoice {
   bank?: InvoiceBankDetails
   wireTransfer?: InvoiceBankDetails
   notes?: string
+  theme?: InvoiceTheme
   status: 'draft' | 'sent' | 'paid'
 }
 
@@ -91,4 +95,6 @@ export interface CreateInvoiceInput {
   billedTo: InvoiceBillTo
   lineItems: Array<{ description: string; quantity?: number; year?: number; cost: number }>
   notes?: string
+  /** Defaults to the theme of the client's most recent invoice, else dark. */
+  theme?: InvoiceTheme
 }
