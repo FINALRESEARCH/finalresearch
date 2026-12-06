@@ -24,7 +24,7 @@ import type { Invoice, InvoiceTheme } from './types'
  *    page of rows) that closes directly into the totals rows — same left/
  *    right border running top to bottom, one shared rule at the boundary.
  *    Totals rows reuse the exact same column widths as the item row so
- *    TOTAL/SUBTOTAL/TAX land under YEAR and their amounts under COST,
+ *    TOTAL/SUBTOTAL/TAX land under QUANTITY and their amounts under COST,
  *    pixel-identical to the item columns above them.
  */
 
@@ -33,17 +33,18 @@ const THEMES: Record<InvoiceTheme, { ink: string; bg: string; rule: string }> = 
   light: { ink: '#000000', bg: '#FFFFFF', rule: '#000000' },
 }
 
-// Widened from the source's 58 so "18 HRS x $300"-style quantities clear YEAR.
-const COL_QTY_WIDTH = 70
-const COL_YEAR_WIDTH = 78
+// Widened from the source's 58 so "30.5 HRS x $300"-style quantities fit on one
+// line, and so the TOTAL/SUBTOTAL/TAX labels (which sit in this column since
+// the YEAR column was dropped) fit too.
+const COL_QTY_WIDTH = 78
 const COL_COST_WIDTH = 76
 // Fixed (not flex) so the note rows below the box — which have a trailing
 // auto-width cell instead of a fixed-width COST cell — still line up: a
 // flex:1 item column would otherwise resize itself per-row based on what
 // its row's other siblings need, breaking column alignment across rows.
 // 540 (page content width) - 8 (row's own horizontal padding) - 2 (box
-// border) - the three fixed column widths above.
-const COL_ITEM_WIDTH = 540 - 8 - 2 - COL_QTY_WIDTH - COL_YEAR_WIDTH - COL_COST_WIDTH
+// border) - the two fixed column widths above.
+const COL_ITEM_WIDTH = 540 - 8 - 2 - COL_QTY_WIDTH - COL_COST_WIDTH
 // Matches the source's fixed item-box height (item rows + blank filler),
 // measured from just under the header row to just above the totals rows.
 const ITEMS_BOX_MIN_HEIGHT = 195
@@ -93,7 +94,6 @@ const styles = StyleSheet.create({
   },
   colItem: { width: COL_ITEM_WIDTH, flexShrink: 0 },
   colQty: { width: COL_QTY_WIDTH },
-  colYear: { width: COL_YEAR_WIDTH },
   colCost: { width: COL_COST_WIDTH },
   totalsRow: {
     flexDirection: 'row',
@@ -191,7 +191,6 @@ export function InvoicePdfDocument({ invoice }: { invoice: Invoice }) {
           <View style={[styles.headerRowTable, rule]}>
             <Text style={styles.colItem}>ITEM</Text>
             <Text style={styles.colQty}>QUANTITY</Text>
-            <Text style={styles.colYear}>YEAR</Text>
             <Text style={styles.colCost}>COST</Text>
           </View>
           <View style={styles.itemsBox}>
@@ -199,8 +198,7 @@ export function InvoicePdfDocument({ invoice }: { invoice: Invoice }) {
               <View style={styles.itemRow} key={i}>
                 <Text style={styles.colItem}>{item.description.toUpperCase()}</Text>
                 <Text style={styles.colQty}>{item.quantity}</Text>
-                <Text style={styles.colYear}>{item.year}</Text>
-                <Text style={styles.colCost}>{money(item.cost, symbol)}</Text>
+                <Text style={styles.colCost}>{isHeaderLine(item) ? '' : money(item.cost, symbol)}</Text>
               </View>
             ))}
             {invoice.notes ? <Notes text={invoice.notes} /> : null}
@@ -209,14 +207,12 @@ export function InvoicePdfDocument({ invoice }: { invoice: Invoice }) {
             <>
               <View style={totalsRow}>
                 <Text style={styles.colItem} />
-                <Text style={styles.colQty} />
-                <Text style={styles.colYear}>SUBTOTAL</Text>
+                <Text style={styles.colQty}>SUBTOTAL</Text>
                 <Text style={styles.colCost}>{money(invoice.subtotal, symbol)}</Text>
               </View>
               <View style={totalsRow}>
                 <Text style={styles.colItem} />
-                <Text style={styles.colQty} />
-                <Text style={styles.colYear}>
+                <Text style={styles.colQty}>
                   TAX / {invoice.tax?.label} ({Math.round((invoice.tax?.rate || 0) * 100)}%)
                 </Text>
                 <Text style={styles.colCost}>{money(invoice.total - invoice.subtotal, symbol)}</Text>
@@ -225,8 +221,7 @@ export function InvoicePdfDocument({ invoice }: { invoice: Invoice }) {
           ) : null}
           <View style={totalsRow}>
             <Text style={styles.colItem} />
-            <Text style={styles.colQty} />
-            <Text style={[styles.colYear, styles.bold]}>TOTAL</Text>
+            <Text style={[styles.colQty, styles.bold]}>TOTAL</Text>
             <Text style={[styles.colCost, styles.bold]}>{money(invoice.total, symbol)}</Text>
           </View>
         </View>
@@ -235,7 +230,6 @@ export function InvoicePdfDocument({ invoice }: { invoice: Invoice }) {
           <View style={styles.noteRow}>
             <Text style={styles.colItem} />
             <Text style={styles.colQty} />
-            <Text style={styles.colYear} />
             <Text style={styles.taxNumberLine}>TAX # {invoice.tax.taxNumber}</Text>
           </View>
         ) : null}
@@ -243,7 +237,6 @@ export function InvoicePdfDocument({ invoice }: { invoice: Invoice }) {
           <View style={styles.noteRow}>
             <Text style={styles.colItem} />
             <Text style={styles.colQty} />
-            <Text style={styles.colYear} />
             <Text style={styles.currencyNote}>({invoice.currency})</Text>
           </View>
         ) : null}
@@ -287,6 +280,15 @@ function Notes({ text }: { text: string }) {
       ))}
     </View>
   )
+}
+
+/**
+ * A $0 line with no quantity is a section header (e.g. "HAA DESIGN SERVICES"
+ * above "— ..." sub-lines), so its cost cell is left blank instead of "$0.00".
+ */
+function isHeaderLine(item: Invoice['lineItems'][number]): boolean {
+  const qty = item.quantity as unknown
+  return item.cost === 0 && (qty === undefined || qty === null || String(qty).trim() === '')
 }
 
 function bankLines(bank: NonNullable<Invoice['bank']>): string[] {
