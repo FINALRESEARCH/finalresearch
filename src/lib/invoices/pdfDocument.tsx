@@ -111,7 +111,10 @@ const styles = StyleSheet.create({
   footerSection: { marginBottom: 11 },
   footerSectionHeading: { marginBottom: 3 },
   footerLine: { fontSize: 7.2 },
-  notes: { marginTop: 16, maxWidth: 320, fontSize: 7.2 },
+  // Notes sit inside the item box under the line items, spanning ITEM+QTY.
+  notesBlock: { paddingHorizontal: 4, paddingTop: 10, paddingBottom: 4, width: COL_ITEM_WIDTH + COL_QTY_WIDTH + 8 },
+  notesParagraph: { marginBottom: 6 },
+  notesLine: { fontSize: 7.2 },
 })
 
 function money(amount: number, symbol: string) {
@@ -200,6 +203,7 @@ export function InvoicePdfDocument({ invoice }: { invoice: Invoice }) {
                 <Text style={styles.colCost}>{money(item.cost, symbol)}</Text>
               </View>
             ))}
+            {invoice.notes ? <Notes text={invoice.notes} /> : null}
           </View>
           {taxEnabled ? (
             <>
@@ -264,9 +268,24 @@ export function InvoicePdfDocument({ invoice }: { invoice: Invoice }) {
           ) : null}
         </View>
 
-        {invoice.notes ? <Text style={styles.notes}>{invoice.notes}</Text> : null}
       </Page>
     </Document>
+  )
+}
+
+/**
+ * Blank lines split paragraphs; each line is its own <Text> (file note #1).
+ */
+function Notes({ text }: { text: string }) {
+  const paragraphs = text.trim().split(/\n\s*\n/)
+  return (
+    <View style={styles.notesBlock}>
+      {paragraphs.map((para, i) => (
+        <View key={i} style={i < paragraphs.length - 1 ? styles.notesParagraph : undefined}>
+          <Lines lines={para.split('\n')} style={styles.notesLine} />
+        </View>
+      ))}
+    </View>
   )
 }
 
