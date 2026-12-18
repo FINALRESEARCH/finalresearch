@@ -30,7 +30,7 @@ export const clientPortal = defineType({
       title: 'Passcode',
       type: 'string',
       description:
-        'Four digits. Give this to the client. Stored in the private dataset and only ever read on the server — it is never sent to the browser.',
+        'Four digits. Give this to the client. Kept out of anonymous reads (private ID) and only ever read on the server — it is never sent to the browser.',
       validation: (rule) =>
         rule.required().regex(/^\d{4}$/, { name: 'four digits' }),
     }),

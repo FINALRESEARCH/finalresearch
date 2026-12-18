@@ -60,6 +60,7 @@ export const structure: StructureResolver = (S) =>
         .title('Invoice Settings')
         .id('invoiceSettings')
         .child(
-          S.document().schemaType('invoiceSettings').documentId('invoiceSettings'),
+          // Private ID: see src/sanity/privateIds.ts.
+          S.document().schemaType('invoiceSettings').documentId('private.invoiceSettings'),
         ),
     ])
