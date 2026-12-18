@@ -1,7 +1,8 @@
 import { sanityClient } from '@/sanity/lib/client'
 import type { Invoice, InvoiceSettings } from './types'
 
-const SETTINGS_ID = 'invoiceSettings'
+/** `private.` keeps it out of anonymous reads — see src/sanity/privateIds.ts. */
+const SETTINGS_ID = 'private.invoiceSettings'
 
 export async function fetchInvoiceSettings(): Promise<InvoiceSettings> {
   const settings = await sanityClient.fetch<InvoiceSettings | null>(

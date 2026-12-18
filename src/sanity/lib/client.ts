@@ -4,7 +4,8 @@ import { apiVersion, dataset, projectId } from '../env'
 /**
  * Server-only Sanity clients.
  *
- * The portals dataset is private, so every read needs a token — there is no
+ * The dataset itself is public (free plan), but every document has a `private.`
+ * ID (src/sanity/privateIds.ts), so reads still need a token. There is no
  * anonymous/CDN path. That also means this module must never reach the browser:
  * importing it from a Client Component would bundle the tokens.
  */
@@ -21,7 +22,7 @@ const base = {
   projectId,
   dataset,
   apiVersion,
-  // Private dataset: the CDN can't serve authenticated reads.
+  // Token reads only: the CDN can't serve authenticated reads.
   useCdn: false,
 } as const
 

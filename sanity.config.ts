@@ -12,6 +12,7 @@ import { schemaTemplates } from './src/sanity/templates'
 import { presentationLocations } from './src/sanity/presentationLocations'
 import { structure } from './src/sanity/structure'
 import { studioTheme } from './src/sanity/studioTheme'
+import { withPrivatePublish } from './src/sanity/actions/privatePublish'
 import './src/sanity/studioStyles.css'
 
 export default defineConfig({
@@ -44,6 +45,12 @@ export default defineConfig({
     visionTool({ defaultApiVersion: apiVersion }),
   ],
   schema: { types: schemaTypes, templates: schemaTemplates },
+  document: {
+    // The dataset is public (free plan). Publishing to a `private.` ID keeps
+    // documents out of anonymous queries. See src/sanity/privateIds.ts.
+    actions: (prev) =>
+      prev.map((action) => (action.action === 'publish' ? withPrivatePublish(action) : action)),
+  },
   theme: studioTheme,
   studio: {
     components: {

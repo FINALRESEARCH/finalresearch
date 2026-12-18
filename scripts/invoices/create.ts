@@ -20,6 +20,7 @@
 import { writeFile } from 'node:fs/promises'
 import { existsSync, readFileSync } from 'node:fs'
 import { sanityClient } from '../../src/sanity/lib/client'
+import { newPrivateId } from '../../src/sanity/privateIds'
 import { fetchInvoiceSettings, SETTINGS_ID } from '../../src/lib/invoices/queries'
 import { renderInvoicePdf } from '../../src/lib/invoices/renderPdf'
 import type { CreateInvoiceInput, Invoice } from '../../src/lib/invoices/types'
@@ -96,7 +97,7 @@ async function main() {
     status: 'draft',
   }
 
-  const created = await sanityClient.create(doc)
+  const created = await sanityClient.create({ ...doc, _id: newPrivateId() })
   await sanityClient.patch(SETTINGS_ID).set({ lastInvoiceNumber: number }).commit()
 
   console.log(`Created ${invoiceNumber} (${created._id})`)

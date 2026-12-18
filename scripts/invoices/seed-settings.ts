@@ -6,9 +6,8 @@
  * Run: node --env-file=.env.local ./node_modules/.bin/tsx scripts/invoices/seed-settings.ts
  */
 import { sanityClient } from '../../src/sanity/lib/client'
+import { SETTINGS_ID } from '../../src/lib/invoices/queries'
 import type { InvoiceSettings } from '../../src/lib/invoices/types'
-
-const SETTINGS_ID = 'invoiceSettings'
 
 const settings: InvoiceSettings & { _id: string; _type: string } = {
   _id: SETTINGS_ID,

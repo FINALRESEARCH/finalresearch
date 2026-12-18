@@ -2,6 +2,7 @@ import 'server-only'
 
 import { createHash } from 'node:crypto'
 import { sanityClient } from '@/sanity/lib/client'
+import { newPrivateId } from '@/sanity/privateIds'
 
 type EventInput = {
   portalId: string
@@ -26,6 +27,7 @@ function hashIp(ip: string): string {
 export async function recordEvent(input: EventInput): Promise<void> {
   try {
     await sanityClient.create({
+      _id: newPrivateId(),
       _type: 'portalEvent',
       portal: { _type: 'reference', _ref: input.portalId, _weak: true },
       kind: input.kind,

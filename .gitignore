@@ -19,3 +19,6 @@ out/
 # typescript incremental build cache
 tsconfig.tsbuildinfo
 *.tsbuildinfo
+
+# Sanity backups (scripts/sanity/make-private.ts)
+backups/

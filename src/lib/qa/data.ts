@@ -3,6 +3,7 @@ import 'server-only'
 import { timingSafeEqual } from 'node:crypto'
 import { defineQuery } from 'next-sanity'
 import { sanityClient } from '@/sanity/lib/client'
+import { newPrivateId } from '@/sanity/privateIds'
 import type { Question, QuestionStatus } from './shared'
 
 /**
@@ -84,6 +85,7 @@ export async function createQuestion(input: {
   ipHash: string
 }): Promise<void> {
   await sanityClient.create({
+    _id: newPrivateId(),
     _type: 'qaQuestion',
     session: { _type: 'reference', _ref: input.sessionId, _weak: true },
     question: input.question,
